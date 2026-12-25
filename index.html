@@ -183,7 +183,7 @@ layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in 
 uniform vec4 uP;uniform float uSh;out float u,s,e,R,hz;flat out int id;out vec2 N,wp;flat out float fl;
 void main(){vec2 p=a.xy,n=b.xy;float z=a.z,r=a.w;s=c.x;e=c.y;id=int(c.z+.5);fl=c.w;
  vec2 d=p-uP.xy;float f=exp(-dot(d,d)/(2.*uP.w*uP.w))*uP.z*smoothstep(0.,60.,e);float sd=dot(d,n)>=0.?1.:-1.;
- p+=n*sd*f*uP.w*.62*(1.-exp(-abs(dot(d,n))*.12));z+=f*16.;
+ p+=n*sd*f*uP.w*.2*(1.-exp(-abs(dot(d,n))*.12));z+=f*6.;
  float pl=smoothstep(r*3.9,r*3.7,e);float w=r*mix(1.,1.22,pl);hz=z;R=r;u=b.z;N=n;
  if(uSh>.5){float bl=1.+z*.045;w=w*mix(.8,1.05,b.w)+(z*.42+2.)*b.w;fl=b.w;p+=vec2(.50,.92)*(z*.95+r*.3);u=b.z;gl_Position=proj(p+n*b.z*w,0.,.85-(z-r*1.9)/160.);}
  else gl_Position=proj(p+n*b.z*w,z,.85-z/160.);
@@ -322,12 +322,13 @@ function cordes(){const old=ropes.find(r=>r.evil),oj=ropes.find(r=>r.jeu);ropes=
  const an=box($('#ancre'));mk([an[0]+an[2]/2,an[1]+an[3]/2],[an[0]+30,an[1]+(phone?90:150)],3,phone?92:150,phone?5:7,9,8,{badge:1,libre:1});
  if(old&&old.free){const e=ropes.find(r=>r.evil);e.free=1;e.gone=1}for(let k=0;k<60;k++)phys(.016,0,1)}
 let ptr={x:-999,y:-999,k:0,on:0};
-function phys(dt,kick,all){const g0=1500*dt*dt;for(const r of ropes){if(r.gone||!all&&(r.a[1]>sy+H+500||r.a[1]<sy-900))continue;const p=r.p,n=p.length,g=r.plat?0:g0,dm=r.plat?.80:.982;
-  for(let i=0;i<n;i++){const q=p[i],vx=(q.x-q.px)*dm,vy=(q.y-q.py)*dm;q.px=q.x;q.py=q.y;q.x+=vx;q.y+=vy+g+(r.plat?0:kick);if(ptr.k>.05&&!r.grip){const dx=q.x-ptr.x,dy=q.y-ptr.y,d=Math.hypot(dx,dy);if(d<40&&d>.1&&!r.plat){q.x+=dx/d*(40-d)*.16;q.y+=dy/d*(40-d)*.16}}}
-  for(let it=0;it<14;it++){if(!r.free){p[0].x=r.a[0];p[0].y=r.a[1]}
+function phys(dt,kick,all){const g0=2600*dt*dt;for(const r of ropes){if(r.gone||!all&&(r.a[1]>sy+H+500||r.a[1]<sy-900))continue;const p=r.p,n=p.length,g=r.plat?0:g0,dm=r.plat?.80:.955;
+  for(let i=0;i<n;i++){const q=p[i],vx=(q.x-q.px)*dm,vy=(q.y-q.py)*dm;q.px=q.x;q.py=q.y;q.x+=vx;q.y+=vy+g+(r.plat?0:kick);if(ptr.k>.05&&!r.grip){const dx=q.x-ptr.x,dy=q.y-ptr.y,d=Math.hypot(dx,dy);if(d<40&&d>.1&&!r.plat){q.x+=dx/d*(40-d)*.06;q.y+=dy/d*(40-d)*.06}}}
+  for(let it=0;it<24;it++){if(!r.free){p[0].x=r.a[0];p[0].y=r.a[1]}
    if(r.grip){let gx=r.grip[0]-r.a[0],gy=r.grip[1]-r.a[1];const h=Math.hypot(gx,gy),mx=r.l*(n-1)*.985;if(h>mx){gx*=mx/h;gy*=mx/h}p[n-1].x=r.a[0]+gx;p[n-1].y=r.a[1]+gy}else if(!r.libre){p[n-1].x=r.b[0];p[n-1].y=r.b[1]}
    if(r.evil&&!r.free){p[1].x=mix(p[1].x,r.a[0]-r.l*.0+r.l*.8,.5);p[1].y=mix(p[1].y,r.a[1]+r.l*.35,.5)}
    if(r.plat)for(let i=1;i<n-1;i++){p[i].x+=((p[i-1].x+p[i+1].x)/2-p[i].x)*.12;p[i].y+=((p[i-1].y+p[i+1].y)/2-p[i].y)*.12}
+   if(!r.plat)for(let i=0;i<n-2;i++){const a=p[i],c=p[i+2],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||1,m=r.l*1.96;if(d<m){const f=(d-m)/d*.06;a.x+=dx*f;a.y+=dy*f;c.x-=dx*f;c.y-=dy*f}}
    for(let i=0;i<n-1;i++){const a=p[i],b=p[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-r.l)/d*.5;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}}
   if(!r.free){p[0].x=r.a[0];p[0].y=r.a[1]}if(r.free&&p[0].y>r.a[1]+H*1.6)r.gone=1}}
 function mailles(){const V=[],I=[];for(const r of ropes){if(r.gone||Math.max(...r.p.map(q=>q.y))<sy-80||Math.min(...r.p.map(q=>q.y))>sy+H+80)continue;const p=r.p,n=p.length,o=[],m=5;
@@ -366,13 +367,13 @@ function step(dt){t+=dt;ly=sy;sy=cl(scrollY,0,maxY);const now=performance.now();
  const s=$('#securite').getBoundingClientRect(),inS=s.top<innerHeight*.5&&s.bottom>innerHeight*.45;if(inS&&!inc&&!done){inc=1;incT=now;shown=0;journal()}if(inc&&!done&&inS){const k=Math.min(EV.length,Math.floor((now-incT)/1300)+1);if(k>shown){shown=k;journal()}}
  nT=inS&&!done?1:0;N+=(nT-N)*Math.min(1,dt*(nT?3.4:2.2));if(Math.abs(nT-N)<.004)N=nT;
  if(rev<1e8){rev=t<.25?0:rev+dt*mix(500,3600,ss(.25,2.4,t));if(rev>30000)rev=1e9}
- for(const v of vifs){const on=v.trig<sy+H*.62;const to=v.io=='in'?(on?1:0):(on?0:1);v.to=to;if(RM)v.k=to;else{v.v+=((v.to-v.k)*70-v.v*11.5)*dt;v.k=cl(v.k+v.v*dt,-.15,1)}}
+ for(const v of vifs){const on=v.trig<sy+H*.62;const to=v.io=='in'?(on?1:0):(on?0:1);v.to=to;if(RM)v.k=to;else{v.v+=((v.to-v.k)*70-v.v*17)*dt;v.k=cl(v.k+v.v*dt,-.15,1)}}
  if(hold&&hold.r.grip)hold.r.grip=[hold.x+hold.dx,hold.y+hold.dy+sy];
  if(!pT&&$('#panne').getBoundingClientRect().top<innerHeight*.5)pT=now;
  for(const r of ropes){const q=r.p[r.p.length-1];if(r.badge){const m=box($('#moi')),w=r.p[r.p.length-3];if(!swung&&m[1]-sy<H*.6){swung=1;r.p.forEach((c,i)=>c.px-=RM?0:i*.8)}const a=Math.atan2(q.x-w.x,q.y-w.y);r.an=(r.an||0)+(a-(r.an||0))*Math.min(1,dt*9);$('#badge').style.transform=`translate(${(q.x-m[0]).toFixed(1)}px,${(q.y-m[1]).toFixed(1)}px) translateX(-50%) rotate(${(-r.an).toFixed(4)}rad)`}
   if(r.jeu){const m=box($('#panne'));poi.style.transform=`translate(${(q.x-m[0]-40).toFixed(1)}px,${(q.y-m[1]-40).toFixed(1)}px)`;poi.style.visibility=fixed?'hidden':'visible'}}
  let act='';for(const n of navs)for(const e of n.s){const b=e.getBoundingClientRect();if(b.top<innerHeight*.5)act=n.a.dataset.de}if(sy<innerHeight*.4)act='';if(act!=was){was=act;navs.forEach(n=>n.a.dataset.de==act?n.a.setAttribute('aria-current','true'):n.a.removeAttribute('aria-current'))}
- const k=cl((sy-ly)*.018,-1.2,1.2),n=Math.max(1,Math.min(3,Math.round(dt/.016)));for(let i=0;i<n;i++)phys(.016,RM?0:-k/n)}
+ const k=cl((sy-ly)*.007,-.45,.45),n=Math.max(1,Math.min(3,Math.round(dt/.016)));for(let i=0;i<n;i++)phys(.016,RM?0:-k/n)}
 function draw(){if(!gl||gl.isContextLost())return;mailles();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.95,.957,.953,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const com=p=>{gl.useProgram(p);gl.uniform2f(p.u('uV'),W,H);gl.uniform1f(p.u('uY'),sy);gl.uniform1f(p.u('uN'),N);gl.uniform1f(p.u('uT'),RM?1:t);gl.uniform1f(p.u('uAl'),1);gl.uniform3fv(p.u('uC[0]'),COL.flat());gl.uniform4f(p.u('uP'),ptr.x,ptr.y,ptr.k*.8,phone?44:72);gl.uniform1f(p.u('uHot'),N*(done?0:1));gl.uniform2f(p.u('uBst'),-1,0);gl.uniform1f(p.u('uRev'),1e9)};
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);com(P.f);gl.bindVertexArray(fV);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nF);
